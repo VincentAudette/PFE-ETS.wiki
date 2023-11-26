@@ -1,4 +1,4 @@
-### Raison d'être de l'algorithme
+### Raisons d'être de l'algorithme
 Les étudiants qui sont inscrits au projet de fin d'étude (PFE) doivent répondre à un sondage sur la plateforme Moodle afin de choisir 4 projets en ordre de préférence parmi plusieurs projets. Une fois l'échéance du sondage atteint, un coordonnateur extrait les résultats des étudiants au sondage dans un tableur Excel. Il doit ensuite manuellement faire des groupes selon les choix des étudiants. 
 
 Il est difficile de faire cette sélection manuellement puisque plusieurs **contraintes** doivent être respectées : 
