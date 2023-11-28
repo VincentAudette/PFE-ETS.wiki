@@ -55,8 +55,8 @@ L'algorithme prend un fichier contenant un tableur Excel en entrée. Le fichier 
                     }
                 ],
                 "satisfaction": 590
-            },
-        }
+            }
+        ]
     }
 }
 ```
