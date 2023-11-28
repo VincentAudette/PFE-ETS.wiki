@@ -20,6 +20,9 @@ L'algorithme prend un fichier contenant un tableur Excel en entrée. Le fichier 
 *Si une équipe est prédéterminé, les 4 choix de tous les membres de l'équipe doivent être identiques. 
 
 ### Extrant
+L'algorithme retourne un JSON avec contenant la liste des équipes formées avec le niveau de satisfaction des étudiants.
+
+Voici un exemple :
 ```json
 {
     "equipesFormees": {
