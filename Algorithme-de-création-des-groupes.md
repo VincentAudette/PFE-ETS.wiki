@@ -23,38 +23,30 @@ L'algorithme prend un fichier contenant un tableur Excel en entrée. Le fichier 
 ```json
 {
     "equipesFormees": {
-        "totalEtudiants": 39,
-        "satisfactionGlobale": 3640,
+        "totalEtudiants": 4,
+        "satisfactionGlobale": 390,
         "projets": [
             {
-                "projet": "PFE-H 19-001 Conception d’un drone pour effectuer des relevés de couverture cellulaire",
+                "projet": "PFE001 - Projet de conception",
                 "etudiants": [
                     {
-                        "courriel": "Tawfik Ihamouchene",
+                        "courriel": "Étudiant 1",
                         "satisfaction": 90
                     },
                     {
-                        "courriel": "Schneider Douyon",
+                        "courriel": "Étudiant 2",
                         "satisfaction": 100
                     },
                     {
-                        "courriel": "Marco Mudenge",
+                        "courriel": "Étudiant 3",
                         "satisfaction": 100
                     },
                     {
-                        "courriel": "Crystel Grégoire",
-                        "satisfaction": 100
-                    },
-                    {
-                        "courriel": "Brian Moreno-Tates",
-                        "satisfaction": 100
-                    },
-                    {
-                        "courriel": "Minh Duong",
+                        "courriel": "Étudiant 4",
                         "satisfaction": 100
                     }
                 ],
-                "satisfaction": 590
+                "satisfaction": 390
             }
         ]
     }
