@@ -20,7 +20,46 @@ L'algorithme prend un fichier contenant un tableur Excel en entrée. Le fichier 
 *Si une équipe est prédéterminé, les 4 choix de tous les membres de l'équipe doivent être identiques. 
 
 ### Extrant
-
+```json
+{
+    "equipesFormees": {
+        "totalEtudiants": 39,
+        "satisfactionGlobale": 3640,
+        "projets": [
+            {
+                "projet": "PFE-H 19-001 Conception d’un drone pour effectuer des relevés de couverture cellulaire",
+                "etudiants": [
+                    {
+                        "courriel": "Tawfik Ihamouchene",
+                        "satisfaction": 90
+                    },
+                    {
+                        "courriel": "Schneider Douyon",
+                        "satisfaction": 100
+                    },
+                    {
+                        "courriel": "Marco Mudenge",
+                        "satisfaction": 100
+                    },
+                    {
+                        "courriel": "Crystel Grégoire",
+                        "satisfaction": 100
+                    },
+                    {
+                        "courriel": "Brian Moreno-Tates",
+                        "satisfaction": 100
+                    },
+                    {
+                        "courriel": "Minh Duong",
+                        "satisfaction": 100
+                    }
+                ],
+                "satisfaction": 590
+            },
+        }
+    }
+}
+```
   
 ### Interface UI 
 Interface actuelle qui permet de déposer le fichier Excel.
