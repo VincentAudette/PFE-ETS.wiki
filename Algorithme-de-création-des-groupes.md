@@ -83,9 +83,182 @@ L'algorithme se résume en 4 étapes:
 4. Afficher les équipes formées avec leur score de satisfaction  
 
 ### Pseudo-Code
+Voici le pseudo-code de la fonction principale de l'algorithme:
 
+```
+fonction Handler(req: Request, res: Response):
+    Essayer
+        // Traitement du formulaire
+        formulaire = new Formidable()
+        donnéesFormulaire = formulaire.parseSync(req)
 
-### Explications  
+        // Lire les étudiants depuis le fichier
+        listeEtudiants = readStudents(donnéesFormulaire.files.file[0].filepath)
+
+        // Extraire les projets uniques
+        listeProjets = extractUniqueProjects(listeEtudiants)
+
+        // Filtrer les étudiants déjà en équipe
+        filtrerEtudiantDejaEnEquipe(listeEtudiants, listeProjets)
+
+        // Trouver le meilleur scénario de répartition des étudiants dans les équipes. En d'autres mots, on complète l'assignation des 
+        // étudiants qui n'avaient pas d'équipe au préalable
+        listeFinaleProjets = trouverMeilleurScenario(listeEtudiants, listeProjets, 100000)
+
+        // Calculer le total des étudiants dans les projets finaux
+        totalEtudiants = réduire(listeFinaleProjets, (total, projet) => total + longueur(projet.etudiants), 0)
+
+        // Formater la réponse
+        reponseFormatee = {
+            totalEtudiants: totalEtudiants,
+            satisfactionGlobale: calculerSatisfactionScenario(listeFinaleProjets),
+            projets: mapper(listeFinaleProjets, (projet) => {
+                etudiantsAvecSatisfaction = mapper(projet.etudiants, (etudiant) => {
+                    return { courriel: etudiant.courriel, satisfaction: etudiant.satisfaction }
+                })
+
+                retourner {
+                    projet: projet.nom,
+                    etudiants: etudiantsAvecSatisfaction,
+                    satisfaction: projet.satisfaction
+                }
+            })
+        }
+
+        // Renvoyer la réponse formatée
+        res.status(200).json(reponseFormatee)
+
+    Attraper (erreur)
+        // Gérer les erreurs et renvoyer une réponse appropriée
+        res.status(500).json({ erreur: "Une erreur s'est produite lors du traitement de la requête." })
+```
+
+Voici le pseudo-code de la fonction trouverMeilleurScenario. Il s'agit de la fonction la plus importante de l'algorithme.
+
+```
+fonction trouverMeilleurScenario(etudiants: Etudiant[], projets: Projet[], iterationMax: nombre): Projet[]
+    // Initialisation des variables
+    iteration = 0
+    meilleurScenario = []
+    meilleurScenarioSatisfaction = 0
+    copieProjets = []
+    copieEtudiants = []
+    etudiantsEquipeIncomplete = []
+    projetsEquipeIncomplete = []
+
+    // On fait plusieurs itérations pour trouver le meilleur scénario
+    tant que (iteration < iterationMax)
+        copieProjets = copierProjets(projets)
+        copieEtudiants = copierEtudiants(etudiants)
+        copieEtudiants = randomizeArrayOrder(copieEtudiants)    // On mélange l'ordre des étudiants dans la liste à chaque itération
+        scenario = []
+        
+        // On tente de placer l'étudiant dans le projet qui le satisfait le plus
+        pour chaque etudiant dans copieEtudiants
+            pour chaque choix dans etudiant.choix
+                projet = trouverProjetParNom(copieProjets, choix)
+                si (projet && !estEquipeComplete(projet))
+                    projet.etudiants.ajouter(etudiant)
+                    si (estEquipeComplete(projet))
+                        scenario.ajouter(projet)
+                        copieProjets.retirer(projet)
+                    continuer boucleEtudiant
+
+            // Si aucun choix de l'étudiant est disponible, on le place aléatoirement dans un projet
+            index = 0
+            si (copieProjets.longueur > 1)
+                index = randomInt(0, copieProjets.longueur - 1)
+            projet = copieProjets[index]
+            si (projet)
+                projet.etudiants.ajouter(etudiant)
+                // On retire le projet des projets disponibles si l'équipe est complète et on ajoute le projet au scénario en cours
+                si (estEquipeComplete(projet))
+                    scenario.ajouter(projet)
+                    copieProjets.retirer(index)
+
+        pour chaque projet restant dans copieProjets
+            scenario.ajouter(projet)
+        
+        // On vérifie que le scénario est valide. Un scénario est valide si tous les projets ont un nombre d'étudiants suffisant ou 
+        // s'ils en ont aucun (ces projets ne seront tout simplement pas retenus). Si un scénario n'est pas valide, on doit le rendre 
+        // valide pour pouvoir l'évaluer.
+        tant que (non estScenarioValide(scenario))
+            etudiantsEquipeIncomplete = []
+            projetsEquipeIncomplete = []
+
+            // On retire tous les étudiants dans les équipes incomplètes et on retient les projets dont les équipes sont incomplètes. Le
+            // but ici est de retirer un projet de la liste et de réassigner les étudiants à une équipe. On répète ceci jusqu'à ce qu'on
+            // ait un scénario valide
+            pour chaque projet dans scenario
+                si (non estEquipeComplete(projet))
+                    projetsEquipeIncomplete.ajouter(projet)
+
+            pour chaque projet dans projetsEquipeIncomplete
+                pour chaque etudiant dans [...projet.etudiants]
+                    etudiantsEquipeIncomplete.ajouter(etudiant)
+                    projet.etudiants.retirer(etudiant)
+                scenario.retirer(projet)
+
+            // On change l'ordre d'assignation de façon aléatoire encore une fois.
+            etudiantsEquipeIncomplete = randomizeArrayOrder(etudiantsEquipeIncomplete)
+
+            // Pour les prochaines lignes, on cherche à retirer un projet de la liste. On le fait 
+            // de façon semi-aléatoire, c'est à dire qu'on va retirer un projet de façon aléatoire, mais on va donner plus de chance à 
+            // un projet moins apprécié des étudiants d'être retiré de la liste.
+            projetsApprecies = calculerScoreAppreciationProjets(etudiantsEquipeIncomplete, projetsEquipeIncomplete)
+            poids = projetsApprecies.map((_, index) => index + 1)
+            poidsTotal = poids.reduire((acc, poids) => acc + poids, 0)
+            valeurAleatoire = Math.random() * poidsTotal
+            poidsCumulatif = 0
+            indexChoisi = 0
+
+            pour chaque [index, poids] dans poids.entrées
+                poidsCumulatif += poids
+
+                si (valeurAleatoire <= poidsCumulatif)
+                    indexChoisi = index
+                    interrompre
+
+            projetsApprecies.retirer(indexChoisi)
+
+            // On assigne les étudiants dans les équipes
+            pour chaque etudiant dans etudiantsEquipeIncomplete
+                pour chaque choix dans etudiant.choix
+                    projet = projetsApprecies.trouver((p) => p.nom === choix)
+                    si (projet && !estEquipeComplete(projet))
+                        projet.etudiants.ajouter(etudiant)
+                        si (estEquipeComplete(projet))
+                            scenario.ajouter(projet)
+                            projetsApprecies.retirer(projetsApprecies.trouver((p) => p === projet))
+                        continuer boucleEtudiant2
+
+                index = 0
+                si (projetsApprecies.longueur > 1)
+                    index = randomInt(0, projetsApprecies.longueur - 1)
+                projet = projetsApprecies[index]
+                si (projet)
+                    projet.etudiants.ajouter(etudiant)
+                    si (estEquipeComplete(projet))
+                        scenario.ajouter(projet)
+                        projetsApprecies.retirer(index)
+
+            pour chaque projet dans projetsApprecies
+                scenario.ajouter(projet)
+
+        // On calcule la satisfaction des étudiants. On retient le scénario qui a la plus grande satisfaction générale.
+        satisfaction = calculerSatisfactionScenario(scenario)
+        si (satisfaction > meilleurScenarioSatisfaction)
+            meilleurScenario = copierProfondement(scenario)
+            meilleurScenarioSatisfaction = satisfaction
+
+        iteration++
+
+    // Lorsqu'on a complété toutes les itérations, on retourne le scénario le plus apprécié.
+    retourner meilleurScenario
+```
+
+### Explications additionnelles
+Vous remarquerez que certains cas ne sont pas gérés, comme les projets multi-départements et les projets qui incluent des étudiants aux cycles supérieurs. La raison est que le reste du site pfeets n'est pas complété et il est difficile de dire à ce stade comment ces cas seront gérés avant et après l'algorithme. Après avoir discuté avec un professeur, nous avons conclu que pour le moment, les cas spéciaux seront gérés avant l'utilisation de l'algorithme. Il suffira de retirer les étudiants du fichier excel donné à l'algorithme et l'algorithme s'occupera d'assigner le reste des étudiants à leur équipe respective.
 
 ### Tentatives
 #### AI
