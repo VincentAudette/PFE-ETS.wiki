@@ -85,7 +85,7 @@ L'algorithme se résume en 4 étapes:
 ### Pseudo-Code
 Voici le pseudo-code de la fonction principale de l'algorithme:
 
-```
+```typescript
 fonction Handler(req: Request, res: Response):
     Essayer
         // Traitement du formulaire
@@ -135,7 +135,7 @@ fonction Handler(req: Request, res: Response):
 
 Voici le pseudo-code de la fonction trouverMeilleurScenario. Il s'agit de la fonction la plus importante de l'algorithme.
 
-```
+```typescript
 fonction trouverMeilleurScenario(etudiants: Etudiant[], projets: Projet[], iterationMax: nombre): Projet[]
     // Initialisation des variables
     iteration = 0
