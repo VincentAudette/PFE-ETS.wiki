@@ -1,3 +1,3 @@
 Welcome to the PFE-ETS wiki!
 
-* [[Link Text|WikiPage]]
+[[Link Text|Algorithme-de-création-des-groupes]]
