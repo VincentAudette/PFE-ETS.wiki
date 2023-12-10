@@ -71,7 +71,7 @@ Le niveau de satisfaction d'un étudiant correspond à son projet attribué par 
 * 5e choix: 60
 * Aucun choix: 0
 
-### Interface UI 
+### Interface (UI) 
 Interface actuelle qui permet de déposer le fichier Excel.
 ![image](https://github.com/VincentAudette/PFE-ETS/assets/44421022/841eb9de-6515-434f-9276-044705866cd1)
 
